@@ -1,0 +1,24 @@
+{
+  "id": "oc-tunneled-display-manager",
+  "name": "OC Tunneled Display Manager",
+  "version": "1.0.0",
+  "description": "OpenCreator Display Manager for the SBC: switches the touchscreen of the printer between HappyScreen, GrumpyScreen and HelixScreen with the SCREEN_ macros and the dashboards, in tunneled and in SoC mode, and keeps it on the right Moonraker. In Python, nothing stays in memory on the printer.",
+  "author": "pappicio",
+  "homepage": "https://github.com/pappicio/oc-tunneled-display-manager",
+  "requires": {
+    "models": ["Creator5", "Creator5Pro"],
+    "modes": ["sbc"]
+  },
+  "startup": [
+    {
+      "name": "display-manager",
+      "exec": "scripts/start.sh",
+      "type": "service"
+    }
+  ],
+  "scripts": {
+    "install": "scripts/install.sh",
+    "update": "scripts/update.sh",
+    "uninstall": "scripts/uninstall.sh"
+  }
+}
