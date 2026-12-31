@@ -23,6 +23,9 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oc_net  # noqa: E402
+
 PORT = int(os.environ.get("OC_PRINTER_API_PORT") or 8765)
 CONFIG = os.environ.get("OC_CONFIG_FILE") or os.path.expanduser("~/printer_data/config/config.json")
 NAME = "opencreatorsoc.local"
@@ -51,6 +54,9 @@ def resolve(host):
         return str(ipaddress.IPv4Address(host))
     except ValueError:
         pass
+    ip = oc_net.known(host)
+    if ip:
+        return ip
     for command in (["avahi-resolve-host-name", "-4", host], ["resolvectl", "query", "-4", "--legend=no", host]):
         if not shutil.which(command[0]):
             continue
@@ -79,7 +85,7 @@ class Printer:
                 saved = str(json.load(f).get("creator_ip") or "").strip()      # of the Mode Monitor
         except (OSError, ValueError, AttributeError):
             saved = ""
-        for host in dict.fromkeys(h for h in (saved, NAME) if re.fullmatch(r"[A-Za-z0-9.-]+", h)):
+        for host in dict.fromkeys(h for h in (oc_net.linked() or "", saved, NAME) if re.fullmatch(r"[A-Za-z0-9.-]+", h)):
             ip = resolve(host)
             if ip:
                 return ip
@@ -94,7 +100,7 @@ class Printer:
             try:
                 r = urllib.request.Request("http://%s:%d%s" % (self.ip, PORT, path), body,
                                            {"Content-Type": "text/plain"} if body is not None else {})
-                with urllib.request.urlopen(r, timeout=timeout) as answer:
+                with oc_net.send(r, timeout=timeout) as answer:
                     return json.load(answer)
             except urllib.error.HTTPError as e:
                 if e.code == 404:
