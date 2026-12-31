@@ -10,7 +10,7 @@ PLUGIN_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 # one Display Manager is enough: stop if the printer has its own
 sh "$PLUGIN_DIR/scripts/oc-side.sh" only display-manager "Display Manager" 0 "${1:-}"
 
-say "[1/3] The printer and the SBC: mDNS, API Server, Mode Monitor"
+say "[1/3] The printer and the SBC: API Server, Mode Monitor"
 sh "$PLUGIN_DIR/scripts/oc-peer.sh" sbc "${1:-}" || true
 # The macros SCREEN_ of the SBC come with the Mode Monitor, those of the printer with its API Server
 say "[2/3] The macros SCREEN_ in the Klipper of the printer"
