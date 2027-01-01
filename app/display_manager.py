@@ -183,9 +183,27 @@ class Manager:
 
 
 # ---------------------------------------------------------------- by hand, and from the scripts
+def want_helix(printer):
+    """A printer with 256 MB of memory: HelixScreen only if the user wants it all the same. Asked once, on a terminal."""
+    now = json.loads(printer.screen("status"))          # an API Server before 1.39.0 says nothing of this
+    if now.get("small_memory") is not True or "helix" in now.get("installed", []) or now.get("no_helix") is not False:
+        return False
+    try:
+        with open("/dev/tty", "r+b", buffering=0) as tty:
+            tty.write(b"The printer has only 256 MB of memory. HelixScreen is not recommended: it can run the printer out of memory.\n"
+                      b"Install HelixScreen anyway? [y/N]: ")
+            answer = tty.readline().strip().lower()
+    except OSError:
+        return False
+    if answer in (b"y", b"yes"):
+        return True
+    printer.screen("no-helix")
+    return False
+
+
 def get(printer):
     """The screens that are missing are downloaded by the printer: how it goes is said here."""
-    said = printer.screen("get")
+    said = printer.screen("get-helix" if want_helix(printer) else "get")
     if said != "downloading":
         return said
     before, end = "", time.monotonic() + 600

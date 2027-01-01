@@ -15,7 +15,7 @@ sh "$PLUGIN_DIR/scripts/oc-peer.sh" sbc "${1:-}" || true
 # The macros SCREEN_ of the SBC come with the Mode Monitor, those of the printer with its API Server
 say "[2/3] The macros SCREEN_ in the Klipper of the printer"
 if printer on; then
-    say "[3/3] GrumpyScreen and HelixScreen, downloaded by the printer if they are missing"
+    say "[3/3] The screens, downloaded by the printer if they are missing (with 256 MB of memory it asks for HelixScreen)"
     [ "$TTY" = 0 ] || "$PYTHON" -I "$PLUGIN_DIR/app/display_manager.py" get > /dev/tty 2>&1 || true
     [ "$TTY" = 1 ] || printer get || true
 else
